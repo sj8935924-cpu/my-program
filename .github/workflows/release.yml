@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run unit tests
+        run: |
+          make test
+          make clean && make
+
+      - name: Package release archive
+        run: |
+          tar -czf myprog-linux-x86_64.tar.gz myprog README.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: myprog-linux-x86_64.tar.gz
+          generate_release_notes: true
