@@ -5,9 +5,9 @@ A fast C CLI note and file manager for Android Termux.
 ## Install
 ```bash
 pkg install clang make git
-git clone https://github.com
+git clone https://github.com/sj8935924-cpu/my-program.git
 cd my-program && make
-cp myprog "\$PREFIX/bin/"
+cp myprog "$PREFIX/bin/"
 ```
 
 ## Commands
