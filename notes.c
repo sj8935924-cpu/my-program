@@ -220,3 +220,43 @@ void edit_line(const char *filepath, int target, const char *new_text) {
         printf(YELLOW "Line %d not found.\n" RESET, target);
     }
 }
+
+void export_notes(const char *filepath, const char *cli_dest) {
+    char dest[256];
+    if (cli_dest != NULL && strlen(cli_dest) > 0) {
+        strncpy(dest, cli_dest, sizeof(dest) - 1);
+        dest[sizeof(dest) - 1] = '\0';
+    } else {
+        printf("Enter export path (default: notes_export.md): ");
+        if (!fgets(dest, sizeof(dest), stdin)) return;
+        dest[strcspn(dest, "\n")] = 0;
+        if (strlen(dest) == 0) {
+            strcpy(dest, "notes_export.md");
+        }
+    }
+
+    FILE *src = fopen(filepath, "r");
+    if (!src) {
+        printf(YELLOW "No notes found to export.\n" RESET);
+        return;
+    }
+
+    FILE *out = fopen(dest, "w");
+    if (!out) {
+        printf(RED "Error: Could not open '%s' for writing.\n" RESET, dest);
+        fclose(src);
+        return;
+    }
+
+    fprintf(out, "# Termux File Manager Notes Backup\n\n");
+    char line[1024];
+    int count = 0;
+    while (fgets(line, sizeof(line), src)) {
+        fprintf(out, "- %s", line);
+        count++;
+    }
+
+    fclose(src);
+    fclose(out);
+    printf(GREEN "Exported %d note(s) to %s\n" RESET, count, dest);
+}
