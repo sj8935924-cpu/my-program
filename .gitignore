@@ -1,3 +1,6 @@
-myprog
 *.o
-test_runner
+*.deb
+build_deb/
+myprog
+myprog_notes.txt
+notes_export.md
