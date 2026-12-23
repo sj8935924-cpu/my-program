@@ -3,9 +3,9 @@
 CLI tool in C for managing notes and browsing files on Android Termux.
 
 ## Install via `.deb` Package (Recommended)
-Download `myprog_1.0.0_aarch64.deb` from the [Releases](https://github.com) page, then run:
+Download `myprog_1.1.0_aarch64.deb` from the [Releases](https://github.com) page, then run:
 ```bash
-pkg install ./myprog_1.0.0_aarch64.deb
+dpkg -i myprog_1.1.0_aarch64.deb
 ```
 
 ## Build from Source
@@ -13,7 +13,7 @@ pkg install ./myprog_1.0.0_aarch64.deb
 pkg install clang make git
 git clone https://github.com/sj8935924-cpu/my-program.git
 cd my-program && make
-cp myprog "\$PREFIX/bin/"
+cp myprog "$PREFIX/bin/"
 ```
 
 ## Usage
