@@ -1,0 +1,19 @@
+#ifndef NOTES_H
+#define NOTES_H
+
+#include <stddef.h>
+
+#define CYAN   "\033[1;36m"
+#define GREEN  "\033[1;32m"
+#define YELLOW "\033[1;33m"
+#define RED    "\033[1;31m"
+#define RESET  "\033[0m"
+
+void get_filepath(char *buffer, size_t size);
+void add_note(const char *filepath, const char *cli_note);
+void read_notes(const char *filepath);
+void search_notes(const char *filepath, const char *cli_query);
+void delete_line(const char *filepath, int cli_line);
+void clear_notes(const char *filepath);
+
+#endif
