@@ -16,11 +16,15 @@ void get_filepath(char *buffer, size_t size) {
     snprintf(buffer, size, "%s/myprog_notes.txt", home);
 }
 
-void add_note(const char *filepath) {
+void add_note(const char *filepath, const char *cli_note) {
     char note[512];
-    printf(GREEN "Enter note text: " RESET);
-    if (!fgets(note, sizeof(note), stdin)) return;
-    note[strcspn(note, "\n")] = 0;
+    if (cli_note != NULL) {
+        snprintf(note, sizeof(note), "%s", cli_note);
+    } else {
+        printf(GREEN "Enter note text: " RESET);
+        if (!fgets(note, sizeof(note), stdin)) return;
+        note[strcspn(note, "\n")] = 0;
+    }
 
     if (strlen(note) == 0) {
         printf(YELLOW "Empty note skipped.\n" RESET);
@@ -63,58 +67,75 @@ void read_notes(const char *filepath) {
     fclose(fp);
 }
 
-void search_notes(const char *filepath) {
-    char keyword[128];
-    printf(GREEN "Enter search keyword: " RESET);
-    if (!fgets(keyword, sizeof(keyword), stdin)) return;
-    keyword[strcspn(keyword, "\n")] = 0;
-
-    if (strlen(keyword) == 0) {
-        printf(YELLOW "Search cancelled (empty keyword).\n" RESET);
-        return;
-    }
-
+void search_notes(const char *filepath, const char *cli_query) {
     FILE *fp = fopen(filepath, "r");
     if (!fp) {
-        printf(YELLOW "No notes file found yet.\n" RESET);
+        printf(YELLOW "No notes file found yet.
+" RESET);
         return;
     }
 
-    printf(CYAN "\n--- Matches for '%s' ---\n" RESET, keyword);
-    char line[600];
-    int line_num = 0, matches = 0;
-    while (fgets(line, sizeof(line), fp)) {
-        line_num++;
-        if (strcasestr(line, keyword) != NULL) {
-            printf("Line %d: %s", line_num, line);
-            matches++;
+    char query[128];
+    if (cli_query != NULL) {
+        snprintf(query, sizeof(query), "%s", cli_query);
+    } else {
+        printf(CYAN "Enter search keyword: " RESET);
+        if (!fgets(query, sizeof(query), stdin)) {
+            fclose(fp);
+            return;
         }
+        query[strcspn(query, "
+")] = 0;
     }
 
-    if (matches == 0) {
-        printf(YELLOW "No matching notes found.\n" RESET);
-    }
-    printf(CYAN "------------------------\n\n" RESET);
-    fclose(fp);
-}
-
-void delete_line(const char *filepath) {
-    FILE *fp = fopen(filepath, "r");
-    if (!fp) {
-        printf(YELLOW "No notes file found yet.\n" RESET);
-        return;
-    }
-
-    read_notes(filepath);
-
-    char input[32];
-    printf(RED "Enter line number to delete (0 to cancel): " RESET);
-    if (!fgets(input, sizeof(input), stdin)) {
+    if (strlen(query) == 0) {
+        printf(YELLOW "Empty search skipped.
+" RESET);
         fclose(fp);
         return;
     }
 
-    int target = atoi(input);
+    char line[600];
+    int line_num = 0, matches = 0;
+    printf(CYAN "
+--- Search Results ---
+" RESET);
+    while (fgets(line, sizeof(line), fp)) {
+        line_num++;
+        if (strcasestr(line, query)) {
+            printf(GREEN "%d: " RESET "%s", line_num, line);
+            matches++;
+        }
+    }
+    if (matches == 0) {
+        printf(YELLOW "No matching notes found.
+" RESET);
+    }
+    printf(CYAN "------------------------
+
+" RESET);
+    fclose(fp);
+}
+
+void delete_line(const char *filepath, int cli_line) {
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) {
+        printf(YELLOW "No notes file found yet.\n" RESET);
+        return;
+    }
+
+    int target = cli_line;
+    if (target <= 0) {
+        read_notes(filepath);
+
+        char input[32];
+        printf(RED "Enter line number to delete (0 to cancel): " RESET);
+        if (!fgets(input, sizeof(input), stdin)) {
+            fclose(fp);
+            return;
+        }
+        target = atoi(input);
+    }
     if (target <= 0) {
         printf("Cancelled.\n");
         fclose(fp);
@@ -172,10 +193,33 @@ void clear_notes(const char *filepath) {
     }
 }
 
-int main() {
+int main(int argc, char *argv[]) {
     char filepath[256];
     char choice[16];
     get_filepath(filepath, sizeof(filepath));
+    if (argc > 1) {
+        if (strcmp(argv[1], "list") == 0) {
+            read_notes(filepath);
+            return 0;
+        } else if (strcmp(argv[1], "add") == 0 && argc > 2) {
+            add_note(filepath, argv[2]);
+            return 0;
+        } else if (strcmp(argv[1], "search") == 0 && argc > 2) {
+            search_notes(filepath, argv[2]);
+            return 0;
+        } else if (strcmp(argv[1], "delete") == 0 && argc > 2) {
+            int line_num = atoi(argv[2]);
+            if (line_num <= 0) {
+                printf(YELLOW "Please provide a valid line number (> 0).\n" RESET);
+                return 1;
+            }
+            delete_line(filepath, line_num);
+            return 0;
+        } else {
+            printf(YELLOW "Usage: myprog [list | add \"text\" | search \"keyword\" | delete <line>]\n" RESET);
+            return 1;
+        }
+    }
 
     while (1) {
         printf(CYAN "\n[Termux File Manager]\n" RESET);
@@ -191,16 +235,16 @@ int main() {
 
         switch (choice[0]) {
             case '1':
-                add_note(filepath);
+                add_note(filepath, NULL);
                 break;
             case '2':
                 read_notes(filepath);
                 break;
             case '3':
-                search_notes(filepath);
+                search_notes(filepath, NULL);
                 break;
             case '4':
-                delete_line(filepath);
+                delete_line(filepath, 0);
                 break;
             case '5':
                 clear_notes(filepath);
