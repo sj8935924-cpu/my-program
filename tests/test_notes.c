@@ -32,7 +32,11 @@ int main(void) {
     filter_by_tag(test_file, "#todo");
     list_tags(test_file);
 
-    /* 3. Test editing line 1 in place */
+    /* 3. Test directory browsing & file stats */
+    list_dir(tmpdir);
+    file_stats(test_file);
+
+    /* 4. Test editing line 1 in place */
     edit_line(test_file, 1, "Edited first note #work");
     fp = fopen(test_file, "r");
     assert(fp != NULL);
@@ -40,7 +44,7 @@ int main(void) {
     assert(strstr(buf, "Edited first note #work") != NULL);
     fclose(fp);
 
-    /* 4. Test deleting line 1 */
+    /* 5. Test deleting line 1 */
     delete_line(test_file, 1);
     fp = fopen(test_file, "r");
     assert(fp != NULL);
@@ -49,7 +53,7 @@ int main(void) {
     assert(fgets(buf, sizeof(buf), fp) == NULL);
     fclose(fp);
 
-    /* 5. Test exporting notes to Markdown */
+    /* 6. Test exporting notes to Markdown */
     export_notes(test_file, export_file);
     fp = fopen(export_file, "r");
     assert(fp != NULL);
