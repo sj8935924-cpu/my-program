@@ -3,12 +3,30 @@
 #include <string.h>
 #include "notes.h"
 
+void print_help(void) {
+    printf(CYAN "Termux File & Note Manager (myprog)\n" RESET);
+    printf("Usage:\n");
+    printf("  myprog                    Launch interactive menu\n");
+    printf("  myprog add \"text\"         Add a timestamped note\n");
+    printf("  myprog list               View all saved notes\n");
+    printf("  myprog search \"keyword\"   Search notes by keyword\n");
+    printf("  myprog delete <line>      Delete a specific note by line number\n");
+    printf("  myprog clear              Delete the entire notes file\n");
+    printf("  myprog --help, -h         Show this help message\n");
+}
+
 int main(int argc, char *argv[]) {
     char filepath[256];
     char choice[16];
     get_filepath(filepath, sizeof(filepath));
     if (argc > 1) {
-        if (strcmp(argv[1], "list") == 0) {
+        if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0) {
+            print_help();
+            return 0;
+        } else if (strcmp(argv[1], "clear") == 0) {
+            clear_notes(filepath);
+            return 0;
+        } else if (strcmp(argv[1], "list") == 0) {
             read_notes(filepath);
             return 0;
         } else if (strcmp(argv[1], "add") == 0 && argc > 2) {
@@ -26,7 +44,7 @@ int main(int argc, char *argv[]) {
             delete_line(filepath, line_num);
             return 0;
         } else {
-            printf(YELLOW "Usage: myprog [list | add \"text\" | search \"keyword\" | delete <line>]\n" RESET);
+            print_help();
             return 1;
         }
     }
