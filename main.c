@@ -7,9 +7,11 @@ void print_help(void) {
     printf(CYAN "Termux File & Note Manager (myprog)\n" RESET);
     printf("Usage:\n");
     printf("  myprog                    Launch interactive menu\n");
-    printf("  myprog add \"text\"         Add a timestamped note\n");
+    printf("  myprog add \"text\"         Add a timestamped note (include #tags)\n");
     printf("  myprog list               View all saved notes\n");
     printf("  myprog search \"keyword\"   Search notes by keyword\n");
+    printf("  myprog tag <tag>          Filter notes by #tag\n");
+    printf("  myprog tags               List all #tags in use\n");
     printf("  myprog edit <line> \"txt\"  Edit an existing note by line number\n");
     printf("  myprog delete <line>      Delete a specific note by line number\n");
     printf("  myprog export [path]      Export notes to a Markdown file\n");
@@ -31,6 +33,12 @@ int main(int argc, char *argv[]) {
             return 0;
         } else if (strcmp(argv[1], "list") == 0) {
             read_notes(filepath);
+            return 0;
+        } else if (strcmp(argv[1], "tags") == 0) {
+            list_tags(filepath);
+            return 0;
+        } else if (strcmp(argv[1], "tag") == 0) {
+            filter_by_tag(filepath, argc > 2 ? argv[2] : NULL);
             return 0;
         } else if (strcmp(argv[1], "add") == 0 && argc > 2) {
             add_note(filepath, argv[2]);
@@ -64,12 +72,14 @@ int main(int argc, char *argv[]) {
         printf("1. Add timestamped note\n");
         printf("2. View all notes\n");
         printf("3. Search notes by keyword\n");
-        printf("4. Edit a specific line\n");
-        printf("5. Delete a specific line\n");
-        printf("6. Export notes to file\n");
-        printf("7. Delete entire notes file\n");
-        printf("8. Exit\n");
-        printf("Select option (1-8): ");
+        printf("4. Filter notes by #tag\n");
+        printf("5. List all #tags\n");
+        printf("6. Edit a specific line\n");
+        printf("7. Delete a specific line\n");
+        printf("8. Export notes to file\n");
+        printf("9. Delete entire notes file\n");
+        printf("0. Exit\n");
+        printf("Select option (0-9): ");
 
         if (!fgets(choice, sizeof(choice), stdin)) break;
 
@@ -83,7 +93,13 @@ int main(int argc, char *argv[]) {
             case '3':
                 search_notes(filepath, NULL);
                 break;
-            case '4': {
+            case '4':
+                filter_by_tag(filepath, NULL);
+                break;
+            case '5':
+                list_tags(filepath);
+                break;
+            case '6': {
                 char num_buf[16], text_buf[512];
                 printf("Enter line number to edit: ");
                 if (!fgets(num_buf, sizeof(num_buf), stdin)) break;
@@ -98,20 +114,20 @@ int main(int argc, char *argv[]) {
                 edit_line(filepath, line_num, text_buf);
                 break;
             }
-            case '5':
+            case '7':
                 delete_line(filepath, 0);
                 break;
-            case '6':
+            case '8':
                 export_notes(filepath, NULL);
                 break;
-            case '7':
+            case '9':
                 clear_notes(filepath);
                 break;
-            case '8':
+            case '0':
                 printf("Goodbye!\n");
                 return 0;
             default:
-                printf(YELLOW "Invalid choice. Enter 1-8.\n" RESET);
+                printf(YELLOW "Invalid choice. Enter 0-9.\n" RESET);
         }
     }
     return 0;

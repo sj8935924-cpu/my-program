@@ -15,36 +15,41 @@ int main(void) {
     remove(export_file);
 
     /* 1. Test adding two notes */
-    add_note(test_file, "First automated note");
-    add_note(test_file, "Second automated note");
+    add_note(test_file, "First automated note #work");
+    add_note(test_file, "Second automated note #workshop #todo");
 
     FILE *fp = fopen(test_file, "r");
     assert(fp != NULL);
     char buf[600];
     assert(fgets(buf, sizeof(buf), fp) != NULL);
-    assert(strstr(buf, "First automated note") != NULL);
+    assert(strstr(buf, "First automated note #work") != NULL);
     assert(fgets(buf, sizeof(buf), fp) != NULL);
-    assert(strstr(buf, "Second automated note") != NULL);
+    assert(strstr(buf, "Second automated note #workshop #todo") != NULL);
     fclose(fp);
 
-    /* 2. Test editing line 1 in place */
-    edit_line(test_file, 1, "Edited first note");
+    /* 2. Test tag filtering & tag listing */
+    filter_by_tag(test_file, "work");
+    filter_by_tag(test_file, "#todo");
+    list_tags(test_file);
+
+    /* 3. Test editing line 1 in place */
+    edit_line(test_file, 1, "Edited first note #work");
     fp = fopen(test_file, "r");
     assert(fp != NULL);
     assert(fgets(buf, sizeof(buf), fp) != NULL);
-    assert(strstr(buf, "Edited first note") != NULL);
+    assert(strstr(buf, "Edited first note #work") != NULL);
     fclose(fp);
 
-    /* 3. Test deleting line 1 */
+    /* 4. Test deleting line 1 */
     delete_line(test_file, 1);
     fp = fopen(test_file, "r");
     assert(fp != NULL);
     assert(fgets(buf, sizeof(buf), fp) != NULL);
-    assert(strstr(buf, "Second automated note") != NULL);
+    assert(strstr(buf, "Second automated note #workshop #todo") != NULL);
     assert(fgets(buf, sizeof(buf), fp) == NULL);
     fclose(fp);
 
-    /* 4. Test exporting notes to Markdown */
+    /* 5. Test exporting notes to Markdown */
     export_notes(test_file, export_file);
     fp = fopen(export_file, "r");
     assert(fp != NULL);
@@ -52,7 +57,7 @@ int main(void) {
     assert(strstr(buf, "# Termux File Manager Notes Backup") != NULL);
     assert(fgets(buf, sizeof(buf), fp) != NULL); /* blank line */
     assert(fgets(buf, sizeof(buf), fp) != NULL);
-    assert(strstr(buf, "Second automated note") != NULL);
+    assert(strstr(buf, "Second automated note #workshop #todo") != NULL);
     fclose(fp);
 
     remove(test_file);

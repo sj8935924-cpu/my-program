@@ -260,3 +260,113 @@ void export_notes(const char *filepath, const char *cli_dest) {
     fclose(out);
     printf(GREEN "Exported %d note(s) to %s\n" RESET, count, dest);
 }
+
+#include <ctype.h>
+
+static int line_has_tag(const char *line, const char *tag) {
+    size_t tlen = strlen(tag);
+    const char *p = line;
+    while ((p = strstr(p, tag)) != NULL) {
+        int start_ok = (p == line) || isspace((unsigned char)*(p - 1)) || *(p - 1) == '[' || *(p - 1) == '(';
+        char next = *(p + tlen);
+        int end_ok = (next == '\0') || isspace((unsigned char)next) || ispunct((unsigned char)next);
+        if (start_ok && end_ok) return 1;
+        p += tlen;
+    }
+    return 0;
+}
+
+void filter_by_tag(const char *filepath, const char *cli_tag) {
+    char raw[128], tag[132];
+    if (cli_tag != NULL && strlen(cli_tag) > 0) {
+        strncpy(raw, cli_tag, sizeof(raw) - 1);
+        raw[sizeof(raw) - 1] = '\0';
+    } else {
+        printf("Enter tag to filter (e.g. #work or work): ");
+        if (!fgets(raw, sizeof(raw), stdin)) return;
+        raw[strcspn(raw, "\n")] = 0;
+    }
+    if (strlen(raw) == 0) {
+        printf(YELLOW "No tag entered.\n" RESET);
+        return;
+    }
+    if (raw[0] == '#') {
+        snprintf(tag, sizeof(tag), "%s", raw);
+    } else {
+        snprintf(tag, sizeof(tag), "#%s", raw);
+    }
+
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) {
+        printf(YELLOW "No notes found.\n" RESET);
+        return;
+    }
+
+    char line[1024];
+    int line_num = 0, found = 0;
+    printf(CYAN "Notes tagged %s:\n" RESET, tag);
+    while (fgets(line, sizeof(line), fp)) {
+        line_num++;
+        if (line_has_tag(line, tag)) {
+            printf("%d: %s", line_num, line);
+            found++;
+        }
+    }
+    fclose(fp);
+    if (found == 0) {
+        printf(YELLOW "No notes found with tag %s.\n" RESET, tag);
+    }
+}
+
+void list_tags(const char *filepath) {
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) {
+        printf(YELLOW "No notes found.\n" RESET);
+        return;
+    }
+
+    char tags[128][64];
+    int tag_count = 0;
+    char line[1024];
+
+    while (fgets(line, sizeof(line), fp)) {
+        const char *p = line;
+        while (*p) {
+            if (*p == '#' && (p == line || isspace((unsigned char)*(p - 1)))) {
+                const char *start = p;
+                p++;
+                while (*p && (isalnum((unsigned char)*p) || *p == '_' || *p == '-')) {
+                    p++;
+                }
+                size_t len = (size_t)(p - start);
+                if (len > 1 && len < 64 && tag_count < 128) {
+                    char candidate[64];
+                    memcpy(candidate, start, len);
+                    candidate[len] = '\0';
+                    int exists = 0;
+                    for (int i = 0; i < tag_count; i++) {
+                        if (strcmp(tags[i], candidate) == 0) {
+                            exists = 1;
+                            break;
+                        }
+                    }
+                    if (!exists) {
+                        strcpy(tags[tag_count++], candidate);
+                    }
+                }
+            } else {
+                p++;
+            }
+        }
+    }
+    fclose(fp);
+
+    if (tag_count == 0) {
+        printf(YELLOW "No #tags found in your notes yet.\n" RESET);
+        return;
+    }
+    printf(CYAN "Active tags (%d):\n" RESET, tag_count);
+    for (int i = 0; i < tag_count; i++) {
+        printf("  %s\n", tags[i]);
+    }
+}
