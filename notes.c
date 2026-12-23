@@ -1,16 +1,9 @@
 #define _GNU_SOURCE
-#include "notes.h"
-#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
-#define CYAN   "\033[1;36m"
-#define GREEN  "\033[1;32m"
-#define YELLOW "\033[1;33m"
-#define RED    "\033[1;31m"
-#define RESET  "\033[0m"
+#include "notes.h"
 
 void get_filepath(char *buffer, size_t size) {
     const char *home = getenv("HOME");
@@ -46,24 +39,25 @@ void add_note(const char *filepath, const char *cli_note) {
 
     fprintf(fp, "[%s] %s\n", timestr, note);
     fclose(fp);
-    printf(CYAN "Saved to %s\n" RESET, filepath);
+    printf(GREEN "Note saved!\n" RESET);
 }
 
 void read_notes(const char *filepath) {
     FILE *fp = fopen(filepath, "r");
     if (!fp) {
-        printf(YELLOW "No notes file found yet. Add a note first!\n" RESET);
+        printf(YELLOW "No notes file found yet.\n" RESET);
         return;
     }
 
-    printf(CYAN "\n--- Saved Notes ---\n" RESET);
     char line[600];
-    int count = 0;
+    int line_num = 0;
+    printf(CYAN "\n--- Saved Notes ---\n" RESET);
     while (fgets(line, sizeof(line), fp)) {
-        printf("%d. %s", ++count, line);
+        line_num++;
+        printf(GREEN "%d: " RESET "%s", line_num, line);
     }
-    if (count == 0) {
-        printf("(File is empty)\n");
+    if (line_num == 0) {
+        printf(YELLOW "(Empty)\n" RESET);
     }
     printf(CYAN "-------------------\n\n" RESET);
     fclose(fp);
@@ -72,8 +66,7 @@ void read_notes(const char *filepath) {
 void search_notes(const char *filepath, const char *cli_query) {
     FILE *fp = fopen(filepath, "r");
     if (!fp) {
-        printf(YELLOW "No notes file found yet.
-" RESET);
+        printf(YELLOW "No notes file found yet.\n" RESET);
         return;
     }
 
@@ -86,22 +79,18 @@ void search_notes(const char *filepath, const char *cli_query) {
             fclose(fp);
             return;
         }
-        query[strcspn(query, "
-")] = 0;
+        query[strcspn(query, "\n")] = 0;
     }
 
     if (strlen(query) == 0) {
-        printf(YELLOW "Empty search skipped.
-" RESET);
+        printf(YELLOW "Empty search skipped.\n" RESET);
         fclose(fp);
         return;
     }
 
     char line[600];
     int line_num = 0, matches = 0;
-    printf(CYAN "
---- Search Results ---
-" RESET);
+    printf(CYAN "\n--- Search Results ---\n" RESET);
     while (fgets(line, sizeof(line), fp)) {
         line_num++;
         if (strcasestr(line, query)) {
@@ -110,12 +99,9 @@ void search_notes(const char *filepath, const char *cli_query) {
         }
     }
     if (matches == 0) {
-        printf(YELLOW "No matching notes found.
-" RESET);
+        printf(YELLOW "No matching notes found.\n" RESET);
     }
-    printf(CYAN "------------------------
-
-" RESET);
+    printf(CYAN "------------------------\n\n" RESET);
     fclose(fp);
 }
 
@@ -129,7 +115,6 @@ void delete_line(const char *filepath, int cli_line) {
     int target = cli_line;
     if (target <= 0) {
         read_notes(filepath);
-
         char input[32];
         printf(RED "Enter line number to delete (0 to cancel): " RESET);
         if (!fgets(input, sizeof(input), stdin)) {
@@ -138,6 +123,7 @@ void delete_line(const char *filepath, int cli_line) {
         }
         target = atoi(input);
     }
+
     if (target <= 0) {
         printf("Cancelled.\n");
         fclose(fp);
@@ -146,52 +132,41 @@ void delete_line(const char *filepath, int cli_line) {
 
     char temppath[280];
     snprintf(temppath, sizeof(temppath), "%s.tmp", filepath);
-
-    FILE *temp = fopen(temppath, "w");
-    if (!temp) {
-        perror("Failed to create temporary file");
+    FILE *tmp = fopen(temppath, "w");
+    if (!tmp) {
+        perror("Failed to create temp file");
         fclose(fp);
         return;
     }
 
-    rewind(fp);
     char line[600];
-    int current = 0, deleted = 0;
+    int line_num = 0, deleted = 0;
     while (fgets(line, sizeof(line), fp)) {
-        current++;
-        if (current == target) {
+        line_num++;
+        if (line_num == target) {
             deleted = 1;
-            continue;
+        } else {
+            fputs(line, tmp);
         }
-        fputs(line, temp);
     }
 
     fclose(fp);
-    fclose(temp);
+    fclose(tmp);
 
     if (deleted) {
-        remove(filepath);
         rename(temppath, filepath);
-        printf(GREEN "Line %d deleted.\n" RESET, target);
+        printf(GREEN "Deleted line %d.\n" RESET, target);
     } else {
         remove(temppath);
-        printf(YELLOW "Line %d does not exist.\n" RESET, target);
+        printf(YELLOW "Line %d not found.\n" RESET, target);
     }
 }
 
 void clear_notes(const char *filepath) {
-    char confirm[16];
-    printf(RED "Delete all saved notes? (y/N): " RESET);
-    if (!fgets(confirm, sizeof(confirm), stdin)) return;
-
-    if (confirm[0] == 'y' || confirm[0] == 'Y') {
-        if (remove(filepath) == 0) {
-            printf(GREEN "Notes file deleted.\n" RESET);
-        } else {
-            printf(YELLOW "Nothing to delete.\n" RESET);
-        }
+    if (remove(filepath) == 0) {
+        printf(RED "All notes deleted.\n" RESET);
     } else {
-        printf("Cancelled.\n");
+        printf(YELLOW "No notes file to delete.\n" RESET);
     }
 }
 

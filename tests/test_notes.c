@@ -5,7 +5,10 @@
 #include "../notes.h"
 
 int main(void) {
-    const char *test_file = "/data/data/com.termux/files/usr/tmp/test_myprog_notes.txt";
+    const char *tmpdir = getenv("TMPDIR");
+    if (!tmpdir) tmpdir = "/tmp";
+    char test_file[256];
+    snprintf(test_file, sizeof(test_file), "%s/test_myprog_notes.txt", tmpdir);
     remove(test_file);
 
     /* 1. Test adding two notes */
