@@ -15,6 +15,8 @@ void print_help(void) {
     printf("  myprog edit <line> \"txt\"  Edit an existing note by line number\n");
     printf("  myprog delete <line>      Delete a specific note by line number\n");
     printf("  myprog export [path]      Export notes to a Markdown file\n");
+    printf("  myprog ls [dir]           Browse files in a directory\n");
+    printf("  myprog info <path>        Inspect file size, permissions & date\n");
     printf("  myprog clear              Delete the entire notes file\n");
     printf("  myprog --help, -h         Show this help message\n");
 }
@@ -61,6 +63,12 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[1], "export") == 0) {
             export_notes(filepath, argc > 2 ? argv[2] : NULL);
             return 0;
+        } else if (strcmp(argv[1], "ls") == 0) {
+            list_dir(argc > 2 ? argv[2] : NULL);
+            return 0;
+        } else if (strcmp(argv[1], "info") == 0) {
+            file_stats(argc > 2 ? argv[2] : NULL);
+            return 0;
         } else {
             print_help();
             return 1;
@@ -68,7 +76,7 @@ int main(int argc, char *argv[]) {
     }
 
     while (1) {
-        printf(CYAN "\n[Termux File Manager]\n" RESET);
+        printf(CYAN "\n[Termux File & Note Manager]\n" RESET);
         printf("1. Add timestamped note\n");
         printf("2. View all notes\n");
         printf("3. Search notes by keyword\n");
@@ -78,8 +86,10 @@ int main(int argc, char *argv[]) {
         printf("7. Delete a specific line\n");
         printf("8. Export notes to file\n");
         printf("9. Delete entire notes file\n");
+        printf("d. Browse directory (ls)\n");
+        printf("i. Inspect file stats (info)\n");
         printf("0. Exit\n");
-        printf("Select option (0-9): ");
+        printf("Select option: ");
 
         if (!fgets(choice, sizeof(choice), stdin)) break;
 
@@ -123,11 +133,19 @@ int main(int argc, char *argv[]) {
             case '9':
                 clear_notes(filepath);
                 break;
+            case 'd':
+            case 'D':
+                list_dir(NULL);
+                break;
+            case 'i':
+            case 'I':
+                file_stats(NULL);
+                break;
             case '0':
                 printf("Goodbye!\n");
                 return 0;
             default:
-                printf(YELLOW "Invalid choice. Enter 0-9.\n" RESET);
+                printf(YELLOW "Invalid choice. Enter 0-9, d, or i.\n" RESET);
         }
     }
     return 0;

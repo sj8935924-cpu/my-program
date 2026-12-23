@@ -370,3 +370,86 @@ void list_tags(const char *filepath) {
         printf("  %s\n", tags[i]);
     }
 }
+
+#include <dirent.h>
+#include <sys/stat.h>
+#include <time.h>
+
+void list_dir(const char *cli_path) {
+    char path[256];
+    if (cli_path != NULL && strlen(cli_path) > 0) {
+        strncpy(path, cli_path, sizeof(path) - 1);
+        path[sizeof(path) - 1] = '\0';
+    } else {
+        printf("Enter directory path (default: .): ");
+        if (!fgets(path, sizeof(path), stdin)) return;
+        path[strcspn(path, "\n")] = 0;
+        if (strlen(path) == 0) {
+            strcpy(path, ".");
+        }
+    }
+
+    DIR *dir = opendir(path);
+    if (!dir) {
+        printf(RED "Error: Could not open directory '%s'.\n" RESET, path);
+        return;
+    }
+
+    printf(CYAN "Contents of %s:\n" RESET, path);
+    struct dirent *entry;
+    int count = 0;
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        char fullpath[512];
+        snprintf(fullpath, sizeof(fullpath), "%s/%s", path, entry->d_name);
+        struct stat st;
+        if (stat(fullpath, &st) == 0 && S_ISDIR(st.st_mode)) {
+            printf(CYAN "  [DIR]  %s/\n" RESET, entry->d_name);
+        } else if (stat(fullpath, &st) == 0) {
+            printf("  [FILE] %-28s (%lld bytes)\n", entry->d_name, (long long)st.st_size);
+        } else {
+            printf("  [?]    %s\n", entry->d_name);
+        }
+        count++;
+    }
+    closedir(dir);
+
+    if (count == 0) {
+        printf(YELLOW "  (Empty directory)\n" RESET);
+    }
+}
+
+void file_stats(const char *cli_path) {
+    char path[256];
+    if (cli_path != NULL && strlen(cli_path) > 0) {
+        strncpy(path, cli_path, sizeof(path) - 1);
+        path[sizeof(path) - 1] = '\0';
+    } else {
+        printf("Enter file or directory path: ");
+        if (!fgets(path, sizeof(path), stdin)) return;
+        path[strcspn(path, "\n")] = 0;
+    }
+
+    if (strlen(path) == 0) {
+        printf(YELLOW "No path provided.\n" RESET);
+        return;
+    }
+
+    struct stat st;
+    if (stat(path, &st) != 0) {
+        printf(RED "Error: Cannot access '%s'.\n" RESET, path);
+        return;
+    }
+
+    char time_buf[64];
+    struct tm *tm_info = localtime(&st.st_mtime);
+    strftime(time_buf, sizeof(time_buf), "%Y-%m-%d %H:%M:%S", tm_info);
+
+    printf(CYAN "\nFile Stats for %s:\n" RESET, path);
+    printf("  Type:        %s\n", S_ISDIR(st.st_mode) ? "Directory" : (S_ISREG(st.st_mode) ? "Regular File" : "Other"));
+    printf("  Size:        %lld bytes\n", (long long)st.st_size);
+    printf("  Permissions: %o\n", st.st_mode & 0777);
+    printf("  Modified:    %s\n", time_buf);
+}

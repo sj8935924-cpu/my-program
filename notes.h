@@ -19,5 +19,7 @@ void delete_line(const char *filepath, int cli_line);
 void edit_line(const char *filepath, int target, const char *new_text);
 void export_notes(const char *filepath, const char *cli_dest);
 void clear_notes(const char *filepath);
+void list_dir(const char *cli_path);
+void file_stats(const char *cli_path);
 
 #endif
