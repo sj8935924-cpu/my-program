@@ -14,6 +14,7 @@ void add_note(const char *filepath, const char *cli_note);
 void read_notes(const char *filepath);
 void search_notes(const char *filepath, const char *cli_query);
 void delete_line(const char *filepath, int cli_line);
+void edit_line(const char *filepath, int target, const char *new_text);
 void clear_notes(const char *filepath);
 
 #endif

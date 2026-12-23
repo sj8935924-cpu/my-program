@@ -194,3 +194,54 @@ void clear_notes(const char *filepath) {
         printf("Cancelled.\n");
     }
 }
+
+void edit_line(const char *filepath, int target, const char *new_text) {
+    if (target <= 0 || !new_text || strlen(new_text) == 0) {
+        printf(YELLOW "Usage: myprog edit <line> \"new text\"\n" RESET);
+        return;
+    }
+
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) {
+        printf(YELLOW "No notes file found yet.\n" RESET);
+        return;
+    }
+
+    char temppath[280];
+    snprintf(temppath, sizeof(temppath), "%s.tmp", filepath);
+    FILE *tmp = fopen(temppath, "w");
+    if (!tmp) {
+        perror("Failed to create temp file");
+        fclose(fp);
+        return;
+    }
+
+    char line[600];
+    int line_num = 0, edited = 0;
+    while (fgets(line, sizeof(line), fp)) {
+        line_num++;
+        if (line_num == target) {
+            char *close_bracket = strchr(line, ']');
+            if (close_bracket && line[0] == '[') {
+                size_t prefix_len = (size_t)(close_bracket - line + 1);
+                fprintf(tmp, "%.*s %s\n", (int)prefix_len, line, new_text);
+            } else {
+                fprintf(tmp, "%s\n", new_text);
+            }
+            edited = 1;
+        } else {
+            fputs(line, tmp);
+        }
+    }
+
+    fclose(fp);
+    fclose(tmp);
+
+    if (edited) {
+        rename(temppath, filepath);
+        printf(GREEN "Updated line %d!\n" RESET, target);
+    } else {
+        remove(temppath);
+        printf(YELLOW "Line %d not found.\n" RESET, target);
+    }
+}

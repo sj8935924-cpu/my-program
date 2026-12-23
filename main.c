@@ -10,6 +10,7 @@ void print_help(void) {
     printf("  myprog add \"text\"         Add a timestamped note\n");
     printf("  myprog list               View all saved notes\n");
     printf("  myprog search \"keyword\"   Search notes by keyword\n");
+    printf("  myprog edit <line> \"txt\"  Edit an existing note by line number\n");
     printf("  myprog delete <line>      Delete a specific note by line number\n");
     printf("  myprog clear              Delete the entire notes file\n");
     printf("  myprog --help, -h         Show this help message\n");
@@ -34,6 +35,10 @@ int main(int argc, char *argv[]) {
             return 0;
         } else if (strcmp(argv[1], "search") == 0 && argc > 2) {
             search_notes(filepath, argv[2]);
+            return 0;
+        } else if (strcmp(argv[1], "edit") == 0 && argc > 3) {
+            int line_num = atoi(argv[2]);
+            edit_line(filepath, line_num, argv[3]);
             return 0;
         } else if (strcmp(argv[1], "delete") == 0 && argc > 2) {
             int line_num = atoi(argv[2]);
