@@ -1,8 +1,7 @@
 CC = clang
-CFLAGS = -Wall -Wextra -O2
-TARGET = $(PREFIX)/bin/myprog
-SRCS = main.c notes.c
-OBJS = $(SRCS:.c=.o)
+CFLAGS = -Wall -Wextra -std=c11
+TARGET = myprog
+OBJS = main.o notes.o
 
 all: $(TARGET)
 
@@ -13,7 +12,7 @@ $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJS)
+	rm -f $(OBJS) $(TARGET)
 
 test: notes.o tests/test_notes.c
 	$(CC) $(CFLAGS) notes.o tests/test_notes.c -o test_runner
