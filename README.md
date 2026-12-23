@@ -12,7 +12,7 @@ A lightweight C command-line note tool built for Android Termux.
 pkg install clang make git
 git clone https://github.com/sj8935924-cpu/my-program.git
 cd my-program && make
-cp myprog "\$PREFIX/bin/"
+cp myprog "$PREFIX/bin/"
 ```
 
 ## Quick Commands
