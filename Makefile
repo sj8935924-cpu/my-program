@@ -1,7 +1,7 @@
 CC = clang
 CFLAGS = -Wall -Wextra -std=c11
 TARGET = myprog
-VERSION = 1.0.0
+VERSION = 1.1.0
 OBJS = main.o notes.o
 
 all: $(TARGET)
